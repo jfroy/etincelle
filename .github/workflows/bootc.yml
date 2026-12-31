@@ -14,6 +14,11 @@ on:
       - .github/workflows/bootc.yml
   workflow_dispatch:
 
+# Every run pushes :latest, so an older run must not finish after a newer one.
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 env:
   IMAGE: ghcr.io/jfroy/etincelle
 
