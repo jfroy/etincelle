@@ -93,15 +93,17 @@ Because quadlet units live in the OS image at `/etc/containers/systemd/`, adding
 To apply a freshly built image immediately instead of waiting for the timer:
 
 ```sh
-sudo bootc upgrade --check   # is a newer image available?
-sudo bootc upgrade --apply   # fetch, stage, and reboot into it
+sudo bootc upgrade --check                                  # is a newer image available?
+sudo systemctl start bootc-fetch-apply-updates.service     # fetch, stage, and reboot into it
 ```
+
+Upgrade through systemd rather than running `bootc upgrade` in a shell. When a new Fedora base adds an SELinux type that the booted policy does not know, `bootc` run from a Tailscale SSH session can fail with `fsetxattr(security.selinux): Invalid argument`. Started by systemd, it can write the new labels.
 
 Other useful commands on the host:
 
 ```sh
 sudo bootc status                                    # booted, staged, and rollback deployments
-sudo bootc upgrade                                   # stage without rebooting (applies on next boot)
+sudo systemd-run --wait --pipe --collect /usr/bin/bootc upgrade   # stage without rebooting (applies on next boot)
 sudo bootc rollback && sudo systemctl reboot         # boot the previous deployment
 sudo podman auto-update                              # pull updated container images now
 systemctl list-timers 'bootc-*' 'podman-auto-update*'
